@@ -21,11 +21,21 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The last command should print `OK`. The repository holds the **code and
-documentation only**. The Excel workbooks, CSVs and the SQLite database are not
-in Git. Download them from SharePoint (`<SHAREPOINT-LINK>`) and put the main
-workbook, `Dealer_Locations_core_oems_NA_expanded.xlsx`, in the project folder
-next to the scripts.
+The last command should print `OK`.
+
+**Where things live**
+
+| What | Where |
+|---|---|
+| Code, tests, config, documentation | This GitHub repository |
+| Excel data (`Dealer_Locations_core_oems_NA_expanded.xlsx` and the other workbooks) | SharePoint |
+| Dealer dashboard (planned) | SharePoint |
+
+The workbooks, CSVs and the SQLite database are not in Git. To run the scripts,
+download `Dealer_Locations_core_oems_NA_expanded.xlsx` from SharePoint and put it
+in the project folder next to the scripts. After a run, upload the updated
+workbook back to SharePoint.
+
 ---
 
 ## 1. Where to find things
