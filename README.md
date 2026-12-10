@@ -30,13 +30,22 @@ section 7).
 | What | Where |
 |---|---|
 | Code, tests, config, documentation | This GitHub repository |
-| Excel data (`Dealer_Locations_core_oems_NA_expanded.xlsx` and the other workbooks) | SharePoint |
+| Main workbook `Dealer_Locations_core_oems_NA_expanded.xlsx` | This GitHub repository (you get it when you clone) |
+| Other workbooks, CSV outputs, the SQLite database, old versions | Not shared. Ask the contact in section 7 if you need them. |
 | Dealer dashboard (planned) | SharePoint |
 
-The workbooks, CSVs and the SQLite database are not in Git. To run the scripts,
-download `Dealer_Locations_core_oems_NA_expanded.xlsx` from SharePoint and put it
-in the project folder next to the scripts. After a run, upload the updated
-workbook back to SharePoint.
+**Updating the main workbook.** Only one person should run collectors at a time.
+Git cannot combine two people's edits to an Excel file, so if two people change
+it at once, one person's version has to be thrown away. Before you start, run `git pull` to get the latest workbook.
+After a successful run, commit and push it:
+
+```powershell
+git pull
+# ... run collectors ...
+git add Dealer_Locations_core_oems_NA_expanded.xlsx
+git commit -m "Refresh <brand> dealers"
+git push
+```
 
 ---
 

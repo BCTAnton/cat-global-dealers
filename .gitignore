@@ -1,4 +1,4 @@
-﻿# Environment
+# Environment
 .venv/
 __pycache__/
 *.pyc
@@ -13,8 +13,9 @@ boundaries_cache/
 probe/
 archive/
 
-# Data and run output. Keep these on SharePoint, not in the repository.
+# Data and run output are not in the repository, except the main workbook.
 *.xlsx
+!Dealer_Locations_core_oems_NA_expanded.xlsx
 *.xls
 *.sqlite
 *.csv
