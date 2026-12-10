@@ -21,7 +21,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The last command should print `OK`.
+The last command should print `OK`. You need Python 3.15 and Git installed
+first (see section 2), and access to this private repository (ask the contact in
+section 7).
 
 **Where things live**
 
@@ -78,7 +80,9 @@ Folders:
 
 ## 2. One-time setup
 
-You need Python 3.13 or newer. In PowerShell, from the project folder:
+You need Python 3.15 (the version the project was built and tested with) and
+Git. Install both from python.org and git-scm.com, then open a new PowerShell
+window. In PowerShell, from the project folder:
 
 ```powershell
 python -m venv .venv
