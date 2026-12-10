@@ -36,8 +36,8 @@ section 7).
 
 **Updating the main workbook.** Only one person should run collectors at a time.
 Git cannot combine two people's edits to an Excel file, so if two people change
-it at once, one person's version has to be thrown away. Before you start, run `git pull` to get the latest workbook.
-After a successful run, commit and push it:
+it at once, one person's version has to be thrown away. Before you start, run
+`git pull` to get the latest workbook. After a successful run, commit and push it:
 
 ```powershell
 git pull
@@ -53,13 +53,19 @@ git push
 
 | I want to... | Go to |
 |---|---|
-| Look at the dealer data | **`Dealer_Locations_core_oems_NA_expanded.xlsx`** is the one main workbook. Every collector writes to it. |
-| See product categories per dealer | `Dealer_Brand_Research_Normalized.xlsx` |
-| See Linde/Toro results | `additional_manufacturer_pilot_output\Additional_Manufacturer_Locator_Pilot.xlsx` |
-| Query the dealer database | `dealer_intelligence_pilot_final\dealer_intelligence.sqlite` (table definitions are in `schema.sql`) |
-| Read about data quality | `dealer_intelligence_pilot_final\pilot_validation_report.md` |
-| Find old versions | `archive\` (old workbooks and scratch output) |
+| Look at the dealer data | **`Dealer_Locations_core_oems_NA_expanded.xlsx`** is the one main workbook. Every collector writes to it. It is in the repository. |
 | See every detail of every script | `docs\REFERENCE.md` |
+| Find old versions of the main workbook | Git history: `git log -- Dealer_Locations_core_oems_NA_expanded.xlsx` |
+
+These are **not in the repository**. Ask the contact in section 7 if you need them:
+
+| File | What it is |
+|---|---|
+| `Dealer_Brand_Research_Normalized.xlsx` | Product categories per dealer |
+| `Dealer_Locations_brand_research_complete.xlsx` | Brand-research evidence. Needed by the product and database scripts. |
+| `Cat_North_America_Locations.xls` | Cat source export. Needed by `dealer_intelligence.py`. |
+| `additional_manufacturer_pilot_output\Additional_Manufacturer_Locator_Pilot.xlsx` | Linde/Toro pilot results |
+| `dealer_intelligence_pilot_final\` | Dealer database (`dealer_intelligence.sqlite`, tables in `schema.sql`) and the data-quality report `pilot_validation_report.md` |
 
 **One workbook.** Every collector and clean-up script (Wacker Neuson, Kobelco,
 Hitachi, Hyundai CE, DEVELON, Yanmar, CASE, Bobcat, the ground-maintenance
@@ -67,23 +73,28 @@ brands, counties, co-location) reads and writes
 `Dealer_Locations_core_oems_NA_expanded.xlsx`. Each one saves a backup first. A
 collector refuses to run if its brand is already in the workbook, so nothing is
 added twice. Linde is the one exception: it is deliberately kept out of the main
-workbook and lives only in `additional_manufacturer_pilot_output\`.
+workbook. Its collector writes only to the output folder you give it.
 
-The older files (`Dealer_Locations_core_oems.xlsx`, `Dealer_Locations_revised.xlsx`)
-are history only and now live in `archive\previous_workbooks\`. The product-normalization and dealer-database scripts
-(`normalize_dealer_products.py`, `dealer_intelligence.py`) still use
-`Dealer_Locations_brand_research_complete.xlsx`. That is planned for later.
+The product-normalization and dealer-database scripts
+(`normalize_dealer_products.py`, `dealer_intelligence.py`) still read
+`Dealer_Locations_brand_research_complete.xlsx`, which is not in the repository.
+Moving them to the main workbook is planned for later.
 
-Folders:
+Folders in the repository:
 
 | Folder | Contents |
 |---|---|
 | `config\` | Settings in JSON: equipment categories, manufacturer list, locator notes |
 | `tests\` | Automated tests (87 at the time of writing) |
+| `docs\` | `REFERENCE.md`, the detailed notes on every script |
+
+Folders the scripts create on your machine. Git ignores them, so they are never uploaded:
+
+| Folder | Contents |
+|---|---|
 | `*_output\` | Results from each collector run (CSV files, logs) |
-| `boundaries_cache\` | Map boundary files used to look up counties (downloaded automatically) |
-| `probe\` | Throwaway experiments used to explore locators. **Not part of the pipeline.** Safe to ignore. |
-| `archive\` | Backups and superseded files. Collectors save a backup here before editing a workbook. |
+| `boundaries_cache\` | Map boundary files for the county lookup, downloaded on the first `fill_counties.py` run |
+| `archive\previous_workbooks\` | The backup each script saves before it edits the workbook |
 
 ---
 
@@ -209,15 +220,21 @@ Use a new `--output-dir` to keep earlier results.
 
 | Problem | Likely cause and fix |
 |---|---|
-| Script says the workbook is open or writes `..._NA_expanded.xlsx` instead | Excel has the file open. Close it and re-run. |
+| Script says the workbook is open, or "Cannot write ... Close it in Excel" | Excel has the file open. Close it and re-run. |
+| `git pull` or `git push` reports a conflict on the workbook | Someone else changed it at the same time. Ask them which version to keep. Do not force-push. |
 | `ModuleNotFoundError` | You used plain `python`. Use `.\.venv\Scripts\python.exe`, or re-run the setup step. |
 | A locator returns HTTP 403 or times out | The manufacturer or the company network may block it. Check `*_output\collection_issues.csv` and the relevant `*_log.txt`. Re-run later or from another network. |
 | Yanmar collection fails | It needs a real browser. Run the Playwright install step in section 2. |
 | Counties download fails | Some boundary sites are blocked. The script falls back to another source. See `docs\REFERENCE.md`, "Counties". |
 | A file name starts with `~$` | Excel's temporary lock file. Ignore it. It disappears when Excel closes. |
 
-If you break a workbook, copy the latest backup from
-`archive\previous_workbooks\` back over it.
+If you break the workbook before committing, get the last committed version back:
+
+```powershell
+git restore Dealer_Locations_core_oems_NA_expanded.xlsx
+```
+
+Or copy the latest backup from `archive\previous_workbooks\` over it.
 
 ---
 
@@ -229,12 +246,11 @@ Anton Motiashov: antonmotiashov@gmail.com
 
 ## 8. Known gaps
 
-- `data.xlsx`, `Dealer_Data_Normalized.xlsx` and `Dealer_Data_Normalized_Skid_Steer.xlsx`
-  were unused and are in `archive\previous_workbooks\`. A copy of the main
-  workbook that includes Linde is there too (`..._with_linde.xlsx`).
+- Older workbooks (`data.xlsx`, `Dealer_Data_Normalized*.xlsx`, the pre-merge
+  locator workbooks and a copy of the main workbook with Linde) were archived
+  on the original project machine. They are not in the repository.
 - Independent accuracy of the dealer data has not been measured. Review a
-  sample (`dealer_intelligence_pilot_final\pilot_locations.csv`) before quoting
-  coverage numbers.
+  sample of dealers before quoting coverage numbers.
 - Bobcat is not in `Dealer_Brand_Research_Normalized.xlsx`, because its source
   workbook has no Bobcat rows.
 - Follow each manufacturer's website terms and keep request rates low.

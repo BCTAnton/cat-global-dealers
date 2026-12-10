@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -787,12 +788,11 @@ def save_master_workbook(
     summary: list[dict],
     failures: list[dict],
 ) -> Path:
-    backup_path = (
-        ROOT
-        / "archive"
-        / "previous_workbooks"
-        / f"{workbook_path.stem}_before_bobcat_agco_jcb.xlsx"
-    )
+    backup_dir = ROOT / "archive" / "previous_workbooks"
+    # The folder is not in Git, so a fresh clone has to create it.
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_path = backup_dir / f"{workbook_path.stem}_before_bobcat_{stamp}.xlsx"
     temp_path = workbook_path.with_name(f".{workbook_path.stem}_updated.tmp.xlsx")
     if backup_path.exists():
         raise FileExistsError(f"Refusing to overwrite backup {backup_path}.")

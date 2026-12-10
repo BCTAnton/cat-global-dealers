@@ -1,4 +1,11 @@
-# Dealer Intelligence Pilot
+# Dealer Intelligence Pilot: detailed reference
+
+> **Read `README.md` first.** This file is the original detailed project notes.
+> The method descriptions are still accurate. Some file names are out of date:
+> every collector now writes to `Dealer_Locations_core_oems_NA_expanded.xlsx`.
+> `Dealer_Locations_core_oems.xlsx` and `Dealer_Locations_revised.xlsx` are
+> retired, and Linde is not in the main workbook. Where this file and the README
+> disagree, the README is correct.
 
 This repository contains OEM dealer-locator collectors and an
 evidence-aware normalization pilot. `Dealer_Locations_core_oems.xlsx` is the
