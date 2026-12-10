@@ -1,0 +1,25 @@
+﻿# Environment
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+~$*
+*.log
+
+# Downloaded map boundary files (fill_counties.py downloads them again)
+boundaries_cache/
+
+# Scratch work and backups
+probe/
+archive/
+
+# Data and run output. Keep these on SharePoint, not in the repository.
+*.xlsx
+*.xls
+*.sqlite
+*.csv
+*_output/
+dealer_intelligence_pilot_final/
+
+# Run state files
+*checkpoint.json

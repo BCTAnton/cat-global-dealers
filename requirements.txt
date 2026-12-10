@@ -1,0 +1,8 @@
+﻿openpyxl>=3.1
+pandas>=2.2
+requests>=2.32
+pyproj>=3.7
+pyshp>=3.0
+shapely>=2.1
+# Only needed to re-collect Yanmar (probe\ investigation scripts and collect_yanmar_case.py)
+playwright>=1.50

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "adapters": [
+    {
+      "manufacturer": "Caterpillar",
+      "locator": "https://www.cat.com/en_US/support/dealer-locator",
+      "endpoint": "https://www.cat.com/dealer-locator/api/dealers",
+      "method": "GET",
+      "query_parameters": [
+        "lat",
+        "lon",
+        "distance",
+        "size"
+      ],
+      "stable_identifier": "id",
+      "fields_observed_by_existing_collector": [
+        "id",
+        "name",
+        "dealer_name",
+        "location_name",
+        "address",
+        "city",
+        "lat",
+        "lon",
+        "website",
+        "services",
+        "product_divisions",
+        "badge",
+        "sub_dealer",
+        "phone",
+        "email",
+        "time_zone"
+      ],
+      "existing_collector_status": "The standalone Cat collector saves most fields to an HTML table export, but does not currently have complete results in its JSON checkpoint. The shared workbook collector drops source IDs, service flags, website, phone, and dealer-group identifiers.",
+      "coverage_notes": "Spatial search with adaptive subdivision; saved checkpoint currently has zero dealers and 259 pending cells. A separate HTML table snapshot contains 2,704 rows and is used only as a metadata enrichment source after exact name/city/state/country matching."
+    },
+    {
+      "manufacturer": "John Deere",
+      "locator": "https://dealerlocator.deere.com/servlet",
+      "endpoint": "https://dealerlocatorapi.deere.com/api/gdl-service",
+      "methods": [
+        "GET industries",
+        "POST gdl/dealersByIndustry"
+      ],
+      "stable_identifier": "location.locationId",
+      "useful_response_fields": [
+        "locationId",
+        "locationName",
+        "accountLegalName",
+        "formattedAddress",
+        "latitude",
+        "longitude",
+        "industryName"
+      ],
+      "existing_collector_status": "The collector filters out non-Deere dealers and aggregates industry names by location, but does not persist locationId or dealer website in the output workbook.",
+      "coverage_notes": "The product/industry names are preserved in Products. Broad labels such as Agriculture and Compact Construction Equipment are not expanded to specific equipment categories."
+    },
+    {
+      "manufacturer": "Kubota US",
+      "locator": "https://www.kubotausa.com/find-a-dealer",
+      "endpoint": "https://s66vlp7iqv-dsn.algolia.net/1/indexes/prod_live_kubota_usa_global_index/query",
+      "method": "POST",
+      "stable_identifier": "dealer_id (fallback objectID)",
+      "useful_response_fields": [
+        "dealer_id",
+        "dealer_name",
+        "title",
+        "street",
+        "city",
+        "state",
+        "zip",
+        "county",
+        "_geoloc",
+        "hierarchical_categories",
+        "website"
+      ],
+      "existing_collector_status": "The collector requests core address fields, county, coordinates, and product categories, but does not currently retain dealer_id or website in the Excel output.",
+      "coverage_notes": "Algolia filters query state and all dealer records. The public search key is embedded in the current source; do not treat it as a secret or reuse beyond the locator's public interface."
+    },
+    {
+      "manufacturer": "Kubota Canada",
+      "locator": "https://www.kubota.ca/find-a-dealer",
+      "endpoint": "Next.js server action named getClosestDealersLocation",
+      "method": "POST text/x-component",
+      "stable_identifier": "DEALER_CODE",
+      "useful_response_fields": [
+        "DEALER_CODE",
+        "DEALER_NAME",
+        "DEALER_ADDRESS_1",
+        "DEALER_ADDRESS_2",
+        "DEALER_CITY",
+        "DEALER_COUNTY",
+        "DEALER_PROV",
+        "DEALER_POSTAL_CODE",
+        "LATITUDE",
+        "LONGITUDE"
+      ],
+      "existing_collector_status": "The collector reads location fields but does not persist DEALER_CODE or any equipment/product categories.",
+      "coverage_notes": "The current collector samples Canadian regional origins and de-duplicates by dealer code; the response is server-action text rather than a documented public JSON API."
+    },
+    {
+      "manufacturer": "Linde Material Handling",
+      "locator": "https://www.linde-mh.us/dealer-locator/",
+      "endpoint": "https://www.linde-mh.us/content/linde/us/en/home/dealer-locator/jcr:content.dealerlocator.json",
+      "method": "GET",
+      "stable_identifier": "dealer_id",
+      "useful_response_fields": [
+        "dealer_id",
+        "name",
+        "dba_dealer_name",
+        "street",
+        "city",
+        "state",
+        "country",
+        "postal_code",
+        "latitude",
+        "longitude",
+        "phone",
+        "ultimate_parent_id"
+      ],
+      "existing_collector_status": "The public locator JSON feed returns a complete list; the new pilot filters it to the United States, Canada, and Mexico.",
+      "coverage_notes": "Observed response contains 254 global dealer records, including 250 in the United States, Canada, and Mexico. County and dealer websites are not exposed in the response."
+    },
+    {
+      "manufacturer": "Toro",
+      "locator": "https://www.toro.com/en/locator",
+      "endpoint": "https://www.toro.com/en/locator",
+      "method": "GET with locator search parameters",
+      "stable_identifier": "DealerId plus normalized branch address",
+      "useful_response_fields": [
+        "DealerId",
+        "Name",
+        "DealerType",
+        "Address.AddressLine1",
+        "Address.City",
+        "Address.Region",
+        "Address.PostalCode",
+        "Address.Country",
+        "Latitude",
+        "Longitude",
+        "Phone",
+        "WebSite",
+        "ProductCategories"
+      ],
+      "existing_collector_status": "Search results are embedded as JSON in the public locator HTML; the new pilot queries the Homeowner/Lawn Mowers category around each distinct North American Linde dealer postal code.",
+      "coverage_notes": "Local 25-mile searches are a discovery pilot, not a complete Toro network export. Results use the locator's official dealer listings; nearby matches do not prove shared ownership or co-selling."
+    },
+    {
+      "manufacturer": "Bobcat",
+      "locator": "https://www.bobcat.com/na/en/dealer",
+      "endpoint": "https://platform.cloud.coveo.com/rest/search/v2",
+      "method": "POST with a short-lived bearer token from Bobcat's public token endpoint",
+      "stable_identifier": "sfmdm_id__c",
+      "useful_response_fields": [
+        "sfmailing_label__c",
+        "bobc_address",
+        "sfmdm_id__c",
+        "bobc_latitude",
+        "bobc_longitude",
+        "sfphone",
+        "sfwebsite",
+        "bobc_accountproduct_dict"
+      ],
+      "existing_collector_status": "The public locator's Coveo search index is paginated and filtered to the United States, Canada, and Mexico.",
+      "coverage_notes": "The observed locator index returned 2,697 results globally. The collector paginates the index and keeps North American dealer records; source rows retain the products advertised by the Bobcat locator."
+    }
+  ],
+  "adapter_policy": [
+    "Keep request and response parsing separate from normalized database writes.",
+    "Retain original OEM IDs and raw source fields whenever permitted.",
+    "Use publicly accessible locator endpoints only; respect their terms and rate limits.",
+    "Do not interpret a broad industry/division label as a specific equipment category.",
+    "Do not infer authorized status from a used or rental inventory listing."
+  ]
+}

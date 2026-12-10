@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "categories": [
+    {
+      "id": "compact_track_loader",
+      "name": "Compact Track Loader",
+      "definition": "A compact construction loader using continuous tracks, excluding mini or stand-on track loaders.",
+      "aliases": ["compact tracked loader", "compact track loaders", "ctl", "track skid steer"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit compact track loader classification"],
+      "exclusions": ["mini track loader", "stand-on compact loader"],
+      "ambiguous_terms": ["track loader"]
+    },
+    {
+      "id": "skid_steer_loader",
+      "name": "Skid Steer Loader",
+      "definition": "A compact loader with skid-steer articulation, typically wheel-based unless the source explicitly states otherwise.",
+      "aliases": ["ssl", "skid loader", "skid steer", "skid steer loader", "skid-steer loader", "skid steer loaders", "wheeled skid steer"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit skid steer loader classification"],
+      "exclusions": ["compact track loader", "mini track loader"],
+      "ambiguous_terms": ["loader"]
+    },
+    {
+      "id": "mini_excavator",
+      "name": "Mini Excavator",
+      "definition": "An excavator explicitly classified by its manufacturer as mini or compact.",
+      "aliases": ["compact excavator", "compact excavators", "mini digger", "mini ex", "mini excavators", "mini hydraulic excavator"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit mini or compact excavator classification"],
+      "exclusions": ["heavy excavator", "large excavator"],
+      "ambiguous_terms": ["excavator"]
+    },
+    {
+      "id": "sub_compact_tractor",
+      "name": "Sub-Compact Tractor",
+      "definition": "A tractor explicitly classified by its manufacturer as sub-compact.",
+      "aliases": ["scut", "subcompact tractor", "sub compact tractor", "tractors <25 hp", "tractors under 25 hp"],
+      "manufacturer_terms": {
+        "Kubota": ["Tractors > Sub-Compact"]
+      },
+      "inclusions": ["explicit sub-compact tractor classification"],
+      "exclusions": ["compact tractor", "utility tractor"],
+      "ambiguous_terms": ["small tractor"]
+    },
+    {
+      "id": "compact_tractor",
+      "name": "Compact Tractor",
+      "definition": "A tractor explicitly classified by its manufacturer as compact, excluding sub-compact and utility classes.",
+      "aliases": ["cut", "compact utility tractor", "compact tractors", "tractors 25-65 hp"],
+      "manufacturer_terms": {
+        "Kubota": ["Tractors > Compact"]
+      },
+      "inclusions": ["explicit compact tractor classification"],
+      "exclusions": ["sub-compact tractor", "utility tractor"],
+      "ambiguous_terms": ["compact tractor"]
+    },
+    {
+      "id": "utility_tractor",
+      "name": "Utility Tractor",
+      "definition": "A tractor explicitly classified by its manufacturer as utility.",
+      "aliases": ["utility agricultural tractor", "utility tractors", "tractors 65-140 hp"],
+      "manufacturer_terms": {
+        "Kubota": ["Tractors > Utility"]
+      },
+      "inclusions": ["explicit utility tractor classification"],
+      "exclusions": ["sub-compact tractor", "compact tractor"],
+      "ambiguous_terms": ["tractor"]
+    },
+    {
+      "id": "zero_turn_mower",
+      "name": "Zero Turn Mower",
+      "definition": "A mower explicitly identified as zero-turn or zero-turn-radius.",
+      "aliases": ["ztr", "zt", "zero-turn radius mower", "zero turn radius mower", "zero turn mowers"],
+      "manufacturer_terms": {
+        "Kubota": ["Mowers > Zero-Turn Mowers"]
+      },
+      "inclusions": ["explicit zero-turn classification"],
+      "exclusions": [],
+      "ambiguous_terms": ["commercial mower"]
+    },
+    {
+      "id": "forklift",
+      "name": "Forklift",
+      "definition": "A powered industrial lift truck explicitly identified as a forklift.",
+      "aliases": ["lift truck", "fork truck", "forklift truck", "forklifts"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit forklift or lift-truck classification"],
+      "exclusions": ["telehandler unless explicitly called a forklift"],
+      "ambiguous_terms": ["material handling"]
+    },
+    {
+      "id": "power_generator",
+      "name": "Power Generator",
+      "definition": "A generator set or generator product explicitly described for electrical power generation.",
+      "aliases": ["genset", "generator set", "generator sets", "generators", "towable generator", "towable generators", "electric power generation"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit generator or genset classification"],
+      "exclusions": ["engine-only product lines"],
+      "ambiguous_terms": ["power systems"]
+    },
+    {
+      "id": "light_tower",
+      "name": "Light Tower",
+      "definition": "A portable lighting tower explicitly classified as a light tower.",
+      "aliases": ["mobile light tower", "portable light tower", "light towers"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit light tower classification"],
+      "exclusions": [],
+      "ambiguous_terms": ["site lighting"]
+    },
+    {
+      "id": "portable_air_compressor",
+      "name": "Portable Air Compressor",
+      "definition": "A portable or mobile compressed-air product explicitly identified as a compressor.",
+      "aliases": ["air compressor", "air compressors", "portable air compressors", "portable compressor", "portable compressors", "mobile air compressor"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit portable air compressor classification"],
+      "exclusions": ["stationary plant compressor unless portable status is stated"],
+      "ambiguous_terms": ["air equipment"]
+    },
+    {
+      "id": "heavy_excavator",
+      "name": "Heavy excavator",
+      "definition": "An excavator explicitly classified as large, heavy, or outside the manufacturer's mini/compact class.",
+      "aliases": ["large excavator", "large excavators", "heavy excavators", "heavy hydraulic excavator"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit heavy or large excavator classification"],
+      "exclusions": ["mini excavator", "compact excavator"],
+      "ambiguous_terms": ["excavator"]
+    },
+    {
+      "id": "mini_track_loader",
+      "name": "mini track loader",
+      "definition": "A stand-on or walk-behind mini track loader, distinct from a compact track loader.",
+      "aliases": ["mini track loaders", "stand-on tracked loader", "tracked mini skid steer"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit mini, stand-on, or walk-behind tracked loader classification"],
+      "exclusions": ["compact track loader"],
+      "ambiguous_terms": ["track loader"]
+    },
+    {
+      "id": "compact_wheel_loader",
+      "name": "compact wheel loader",
+      "definition": "A wheel loader explicitly identified by the manufacturer as compact.",
+      "aliases": ["compact articulated loader", "compact wheel loaders", "cwl", "wheel loader", "wheel loaders"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit compact wheel-loader classification"],
+      "exclusions": ["large wheel loader", "skid steer loader"],
+      "ambiguous_terms": ["wheel loader"]
+    },
+    {
+      "id": "telehandler",
+      "name": "telehandler",
+      "definition": "A telescopic material handler, including products marketed as telehandlers.",
+      "aliases": ["telehandlers", "telescopic handler", "telescopic boom handler", "telescopic material handler"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit telehandler or telescopic-handler classification"],
+      "exclusions": ["forklift unless the source explicitly classifies both"],
+      "ambiguous_terms": ["material handler"]
+    },
+    {
+      "id": "utv",
+      "name": "UTV",
+      "definition": "A utility terrain vehicle or side-by-side, not an ATV unless explicitly categorized as UTV.",
+      "aliases": ["side-by-side", "side by side", "sxs", "utility terrain vehicle", "utility vehicle", "utility vehicles", "utvs"],
+      "manufacturer_terms": {
+        "Kubota": ["Utility Vehicles"]
+      },
+      "inclusions": ["explicit UTV, SxS, or side-by-side classification"],
+      "exclusions": ["ATV-only products"],
+      "ambiguous_terms": ["utility vehicle"]
+    },
+    {
+      "id": "light_compaction",
+      "name": "Light Compaction",
+      "definition": "Walk-behind or other light compaction equipment such as plate compactors and rammers.",
+      "aliases": ["plate compactor", "plate compactors", "forward plate compactors", "reversible plate compactors", "rammer", "rammers", "walk-behind compactor", "light compactor"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit light compaction equipment classification"],
+      "exclusions": ["large soil or asphalt rollers unless explicitly classified as light compaction"],
+      "ambiguous_terms": ["compaction equipment"]
+    },
+    {
+      "id": "backhoe_loader",
+      "name": "Backhoe Loaders",
+      "definition": "A loader/backhoe combination explicitly identified as a backhoe loader.",
+      "aliases": ["backhoe loader", "backhoe loaders", "bhl", "tractor loader backhoe", "tlb"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit backhoe-loader classification"],
+      "exclusions": ["backhoe attachment only"],
+      "ambiguous_terms": ["backhoe"]
+    },
+    {
+      "id": "attachments",
+      "name": "Attachments",
+      "definition": "Implements and work tools attached to or used with equipment, as explicitly listed by the source.",
+      "aliases": ["attachment", "implements", "work tools", "attachments & implements"],
+      "manufacturer_terms": {},
+      "inclusions": ["explicit attachment, implement, or work-tool classification"],
+      "exclusions": ["unrelated repair parts unless the source calls them attachments"],
+      "ambiguous_terms": []
+    }
+  ],
+  "classification_policy": {
+    "classify_exact_standardized_names": true,
+    "classify_exact_aliases": true,
+    "use_ambiguous_terms_without_context": false,
+    "invent_weight_or_horsepower_thresholds": false,
+    "preserve_unclassified_source_values": true,
+    "model_examples_pending_source_verification": [
+      ["Bobcat", "T770", "Compact Track Loader"],
+      ["Bobcat", "MT100", "Mini Track Loader"],
+      ["Bobcat", "S650", "Skid Steer Loader"],
+      ["Kubota", "SVL75-3", "Compact Track Loader"],
+      ["Kubota", "BX2380", "Sub-Compact Tractor"],
+      ["Kubota", "KX040-4", "Mini Excavator"],
+      ["John Deere", "1025R", "Sub-Compact Tractor"],
+      ["John Deere", "333 P-Tier", "Compact Track Loader"],
+      ["Caterpillar", "259D3", "Compact Track Loader"],
+      ["Caterpillar", "320", "Heavy Excavator"]
+    ]
+  }
+}

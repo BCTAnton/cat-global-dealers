@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "core_manufacturers": [
+    {
+      "id": "caterpillar",
+      "canonical_name": "Caterpillar",
+      "aliases": [
+        "CAT"
+      ],
+      "manufacturer_type": "equipment_oem",
+      "verification_status": "verified_oem_locator",
+      "discovery_source": "Caterpillar dealer locator"
+    },
+    {
+      "id": "kubota",
+      "canonical_name": "Kubota",
+      "aliases": [],
+      "manufacturer_type": "equipment_oem",
+      "verification_status": "verified_oem_locator",
+      "discovery_source": "Kubota US and Canada dealer locators"
+    },
+    {
+      "id": "john_deere",
+      "canonical_name": "John Deere",
+      "aliases": [
+        "Deere",
+        "JD"
+      ],
+      "manufacturer_type": "equipment_oem",
+      "verification_status": "verified_oem_locator",
+      "discovery_source": "John Deere Global Dealer Locator"
+    }
+  ],
+  "collected_additional_manufacturers": [
+    {
+      "id": "bobcat",
+      "canonical_name": "Bobcat",
+      "manufacturer_type": "equipment_oem",
+      "verification_status": "verified_oem_locator",
+      "coverage_status": "paginated_north_american_export",
+      "discovery_source": "Bobcat dealer locator public Coveo index"
+    }
+  ],
+  "seed_candidates": {
+    "construction_equipment": [
+      "CASE Construction",
+      "New Holland Construction",
+      "Takeuchi",
+      "JCB",
+      "Komatsu",
+      "Volvo Construction Equipment",
+      "DEVELON",
+      "Hyundai Construction Equipment",
+      "SANY",
+      "LiuGong",
+      "Hitachi Construction Machinery",
+      "Wacker Neuson",
+      "Yanmar",
+      "KATO",
+      "Mecalac",
+      "Manitou",
+      "Gehl",
+      "ASV",
+      "Mustang",
+      "Ditch Witch",
+      "Vermeer",
+      "Toro",
+      "Avant",
+      "Kanga",
+      "Caterpillar",
+      "Bobcat"
+    ],
+    "agricultural_equipment": [
+      "John Deere",
+      "Kubota",
+      "New Holland",
+      "Case IH",
+      "Massey Ferguson",
+      "Fendt",
+      "CLAAS",
+      "KIOTI",
+      "Mahindra",
+      "Yanmar",
+      "LS Tractor",
+      "TYM",
+      "Solis",
+      "Branson",
+      "McCormick",
+      "Deutz-Fahr",
+      "Versatile",
+      "Valtra",
+      "Farmtrac"
+    ],
+    "grounds_maintenance": [
+      "Toro",
+      "Exmark",
+      "Scag",
+      "Hustler",
+      "Gravely",
+      "Ariens",
+      "Ferris",
+      "Bad Boy",
+      "Spartan",
+      "Wright",
+      "Cub Cadet",
+      "Husqvarna",
+      "Walker",
+      "Grasshopper",
+      "Country Clipper",
+      "Altoz",
+      "Greenworks Commercial",
+      "Mean Green"
+    ],
+    "material_handling": [
+      "Toyota",
+      "Hyster",
+      "Yale",
+      "Crown",
+      "Raymond",
+      "Mitsubishi Forklift Trucks",
+      "UniCarriers",
+      "CLARK",
+      "Komatsu",
+      "Linde",
+      "Jungheinrich",
+      "Hangcha",
+      "EP Equipment",
+      "HELI",
+      "Hyundai",
+      "Doosan",
+      "Bobcat"
+    ],
+    "portable_power": [
+      "Atlas Copco",
+      "Generac",
+      "Multiquip",
+      "Wacker Neuson",
+      "Airman",
+      "Sullair",
+      "Kaeser",
+      "Chicago Pneumatic",
+      "Ingersoll Rand",
+      "MMD Equipment",
+      "Allmand",
+      "Magnum",
+      "HIMOINSA",
+      "Kohler",
+      "Doosan Portable Power",
+      "Bobcat"
+    ],
+    "utility_vehicles": [
+      "Polaris",
+      "Kawasaki",
+      "Honda",
+      "Can-Am",
+      "Yamaha",
+      "CFMOTO",
+      "Cub Cadet",
+      "John Deere",
+      "Kubota",
+      "Bobcat",
+      "Arctic Cat",
+      "Hisun",
+      "Segway Powersports",
+      "Landmaster",
+      "Kymco"
+    ]
+  }
+}
