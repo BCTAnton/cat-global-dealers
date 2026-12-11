@@ -46,6 +46,10 @@ ALL_DEALERS = "All Dealers"
 # Sheets whose rows name two manufacturers (Manufacturer A / Manufacturer B).
 PAIR_SHEETS = ("Locator Overlap", "Co-location Matches", "Co-location Review")
 NOTES_SHEETS = ("NA CE Collection Notes", "Ground Maint Collection Notes", "Linde Collection Notes")
+# If a brand comes back with less than half its previous rows, treat it as a failed
+# collection and restore the workbook (only for brands with at least 20 rows before).
+MAX_SHRINK = 0.5
+MIN_ROWS_FOR_SHRINK_CHECK = 20
 
 GROUPS: dict[str, dict] = {
     "construction": {
@@ -296,11 +300,21 @@ def refresh(group: str, path: Path = WORKBOOK, dry_run: bool = False,
         print(f"\nThe collector failed. The workbook was restored from {backup.name}.")
         return 1
 
+    after = count_brand_rows(path, brands)
+    # A collector that "succeeds" but returns far fewer dealers is almost always a
+    # blocked or broken website, not real closures. Keep the old data instead.
+    shrunk = {b: (before[b], after[b]) for b in brands
+              if before[b] >= MIN_ROWS_FOR_SHRINK_CHECK and after[b] < before[b] * MAX_SHRINK}
+    if shrunk:
+        shutil.copy2(backup, path)
+        details = ", ".join(f"{b} {old} -> {new}" for b, (old, new) in shrunk.items())
+        print(f"\nToo few dealers came back ({details}). This usually means the website "
+              f"blocked or failed the searches. The workbook was restored from {backup.name}.")
+        return 1
+
     restored = restore_other_notes(path, notes, brands)
     if restored:
         print(f"Restored {restored} collection-notes rows for other brands.")
-
-    after = count_brand_rows(path, brands)
     follow_up_ok = True
     for step in (str(ROOT / "fill_counties.py"), str(ROOT / "match_colocated_dealers.py")):
         if runner([step, "--workbook", str(path)]) != 0:

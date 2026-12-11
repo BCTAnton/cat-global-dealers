@@ -143,6 +143,20 @@ class RefreshTests(unittest.TestCase):
         names = [r[2] for r in self.values("All Dealers")[1:]]
         self.assertEqual(names, ["Cat A", "Bob A", "Bob B", "Cat B", "Kio New"])
 
+    def test_brand_that_comes_back_much_smaller_is_rolled_back(self):
+        wb = load_workbook(self.path)
+        for i in range(30):
+            wb["All Dealers"].append(dealer("Bobcat", f"Bob extra {i}"))
+        wb.save(self.path)
+        original = self.values("All Dealers")
+
+        def runner(args):
+            return 0  # the collector "succeeds" but adds no Bobcat rows back
+
+        code = refresh.refresh("bobcat", self.path, runner=runner)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.values("All Dealers"), original)
+
     def test_case_checkpoint_is_set_aside_and_restored_on_failure(self):
         root = self.dir / "project"
         checkpoint = root / "na_ce_locations_output" / "case_checkpoint.json"

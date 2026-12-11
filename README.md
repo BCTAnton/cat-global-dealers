@@ -223,7 +223,9 @@ What `refresh.py` does for you:
 4. Fills in counties and redoes the "Other Manufacturers" co-location columns.
 5. Prints the row count for each brand, before and after.
 
-If collection fails part-way, the workbook is put back exactly as it was.
+If collection fails part-way, or a brand comes back with less than half its
+previous dealers (usually a blocked website, not real closures), the workbook is
+put back exactly as it was.
 
 Tips:
 - **Try `--dry-run` first**, for example

@@ -20,6 +20,8 @@ import csv
 import json
 import math
 import re
+import shutil
+import subprocess
 import threading
 import time
 import unicodedata
@@ -410,6 +412,12 @@ def case_grid() -> list[tuple[str, float, float, float, float]]:
 
 
 def case_fetch(country: str, lat: float, lon: float) -> list[dict]:
+    """One CASE locator search.
+
+    Uses curl.exe, like the other collectors, so HTTPS is verified against the Windows
+    certificate store. Python's own TLS check rejects the certificate some company
+    networks use to inspect traffic, which made every CASE search fail.
+    """
     query = urllib.parse.urlencode(
         {
             "latitude": f"{lat:.5f}",
@@ -419,27 +427,39 @@ def case_fetch(country: str, lat: float, lon: float) -> list[dict]:
             "country": country,
         }
     )
-    request = urllib.request.Request(
-        f"{CASE_URL}?{query}",
-        headers={"User-Agent": CASE_USER_AGENT, "Accept": "application/json"},
-    )
-    last_error: Exception | None = None
+    curl = shutil.which("curl.exe") or shutil.which("curl")
+    if not curl:
+        raise RuntimeError("curl.exe is required to fetch CASE dealer data.")
+    command = [curl, "--silent", "--show-error", "--location", "--compressed",
+               "--max-time", "60", "--user-agent", CASE_USER_AGENT,
+               "--header", "Accept: application/json",
+               "--write-out", "\n%{http_code}", f"{CASE_URL}?{query}"]
+    last_error = ""
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            results = payload.get("dealershipResults")
-            if not isinstance(results, list):
-                raise ValueError("response had no dealershipResults list")
-            return results
-        except urllib.error.HTTPError as error:
-            last_error = error
-            if error.code == 404:  # no dealers / unsupported area
+            result = subprocess.run(command, capture_output=True, timeout=70, text=True,
+                                    encoding="utf-8", errors="replace")
+        except subprocess.TimeoutExpired:
+            last_error = "timeout"
+        else:
+            body, _, status = result.stdout.rpartition("\n")
+            if result.returncode != 0:
+                last_error = result.stderr.strip() or f"curl exited {result.returncode}"
+            elif status == "404":  # no dealers / unsupported area
                 return []
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
-            last_error = error
+            elif status != "200":
+                last_error = f"HTTP {status}"
+            else:
+                try:
+                    results = json.loads(body).get("dealershipResults")
+                except (ValueError, AttributeError) as error:
+                    last_error = f"bad JSON: {error}"
+                else:
+                    if isinstance(results, list):
+                        return results
+                    last_error = "response had no dealershipResults list"
         time.sleep(2 * (attempt + 1))
-    raise RuntimeError(str(last_error))
+    raise RuntimeError(last_error)
 
 
 def _call_key(country: str, lat: float, lon: float) -> str:
@@ -596,6 +616,14 @@ def case_rows(**kwargs) -> tuple[list[dict], list[dict], list[dict], dict]:
         ),
         "dealer_numbers": len(state["dealers"]),
     }
+    # Never hand back an empty or mostly-failed sweep as if it were real data:
+    # it would replace the CASE dealers in the workbook with almost nothing.
+    if meta["calls"] and (not unique or meta["errors"] > 0.25 * meta["calls"]):
+        sample = next((s["error"] for s in statuses if s["error"]), "")
+        raise RuntimeError(
+            f"CASE sweep looks broken: {meta['errors']} of {meta['calls']} searches failed, "
+            f"{len(unique)} dealers found. First error: {sample[:200]}"
+        )
     return unique, statuses, issues, meta
 
 
