@@ -143,6 +143,27 @@ class RefreshTests(unittest.TestCase):
         names = [r[2] for r in self.values("All Dealers")[1:]]
         self.assertEqual(names, ["Cat A", "Bob A", "Bob B", "Cat B", "Kio New"])
 
+    def test_case_checkpoint_is_set_aside_and_restored_on_failure(self):
+        root = self.dir / "project"
+        checkpoint = root / "na_ce_locations_output" / "case_checkpoint.json"
+        checkpoint.parent.mkdir(parents=True)
+        checkpoint.write_text('{"calls": {}, "dealers": {}}', encoding="utf-8")
+        seen = []
+
+        def runner(args):
+            seen.append(checkpoint.exists())
+            return 1  # collection fails
+
+        original_root = refresh.ROOT
+        refresh.ROOT = root
+        try:
+            code = refresh.refresh("yanmar-case", self.path, runner=runner)
+        finally:
+            refresh.ROOT = original_root
+        self.assertEqual(code, 1)
+        self.assertEqual(seen, [False])  # the collector ran without the old checkpoint
+        self.assertTrue(checkpoint.exists())  # and it was put back after the failure
+
     def test_dry_run_changes_nothing(self):
         original = self.path.read_bytes()
         code = refresh.refresh("construction", self.path, dry_run=True,

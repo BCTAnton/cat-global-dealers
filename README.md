@@ -170,8 +170,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The last command should print `OK`. Only if you plan to re-collect Yanmar, also run
-`.\.venv\Scripts\python.exe -m playwright install chromium`.
+The last command should print `OK`.
 
 Use `.\.venv\Scripts\python.exe` for every command below (it makes sure the
 right packages are used).
@@ -234,9 +233,10 @@ Tips:
   several minutes up to a few hours. Leave the window open until it says "Done".
 - Ground maintenance only: `--brands Toro Kioti` re-collects just those brands.
   The others are re-added from their last saved results.
-- Yanmar needs a browser. Run
-  `.\.venv\Scripts\python.exe -m playwright install chromium` once first, or add
-  `--no-live-yanmar` to reuse the saved Yanmar data.
+- Yanmar's locator only works in a real browser. `yanmar-case` briefly opens a
+  **Microsoft Edge** window. Leave it alone and it closes by itself. If Edge
+  can't be used, the collector reuses the saved Yanmar data and says so in its
+  output. Add `--no-live-yanmar` to skip the browser on purpose.
 - Caterpillar, Kubota and John Deere have no collector in this project and stay
   as they are.
 
@@ -309,7 +309,7 @@ Use a new `--output-dir` to keep earlier results.
 | `setup.bat` says Python was not found | Install Python 3.15 from python.org with "Add python.exe to PATH" ticked, then run `setup.bat` again. |
 | `ModuleNotFoundError` | You used plain `python`. Use `.\.venv\Scripts\python.exe`, or run `setup.bat` again. |
 | A locator returns HTTP 403 or times out | The manufacturer or the company network may block it. Check `*_output\collection_issues.csv` and the relevant `*_log.txt`. Re-run later or from another network. |
-| Yanmar collection fails | It needs a real browser. Run the Playwright install step in section 2. |
+| Yanmar says "live refresh failed" and uses saved data | The collector drives Microsoft Edge. Check that Edge is installed and opens normally, and do not close the Edge window it opens. |
 | Counties download fails | Some boundary sites are blocked. The script falls back to another source. See `docs\REFERENCE.md`, "Counties". |
 | A file name starts with `~$` | Excel's temporary lock file. Ignore it. It disappears when Excel closes. |
 

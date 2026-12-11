@@ -37,6 +37,17 @@ class AddressParsingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collectors.split_postal_address("Not a complete address")
 
+    def test_tolerates_double_comma_typo_in_feed(self):
+        street, city, region, postal, country = collectors.split_postal_address(
+            "2822 Us 68 South, Bellefontaine,, OH, 43311, US"
+        )
+        self.assertEqual((street, city, region, postal), ("2822 Us 68 South", "Bellefontaine", "OH", "43311"))
+        self.assertEqual(country, "United States")
+
+    def test_still_rejects_empty_address(self):
+        with self.assertRaises(ValueError):
+            collectors.split_postal_address(", , , , ")
+
     def test_splits_address_with_missing_province(self):
         record = collectors.bobcat_record(
             {
@@ -48,6 +59,35 @@ class AddressParsingTests(unittest.TestCase):
         self.assertEqual(record["City"], "London")
         self.assertEqual(record["State/Province"], "")
         self.assertEqual(record["ZIP/Postal Code"], "N6E 1L1")
+
+
+class BobcatPaginationTests(unittest.TestCase):
+    def test_repeats_passes_until_nothing_new_and_merges_them(self):
+        def row(name):
+            return {"Source Dealer ID": name, "Address": f"{name} Street", "Dealer Name": name}
+
+        passes = [["a", "b"], ["b", "c"], ["a", "c"]]  # pass 2 finds c; pass 3 finds nothing new
+        calls = []
+
+        def fake_pass(token, org_id, delay, records, failures):
+            names = passes[len(calls)]
+            calls.append(token)
+            for name in names:
+                r = row(name)
+                records.setdefault((r["Source Dealer ID"], r["Address"]), r)
+            failures.append({"search_seed": "x", "error": "same error"})
+
+        originals = collectors._bobcat_session, collectors._bobcat_pass
+        collectors._bobcat_session = lambda: (f"token{len(calls)}", "org")
+        collectors._bobcat_pass = fake_pass
+        try:
+            rows, failures = collectors.bobcat_rows(0)
+        finally:
+            collectors._bobcat_session, collectors._bobcat_pass = originals
+        self.assertEqual(sorted(r["Dealer Name"] for r in rows), ["a", "b", "c"])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls, ["token0", "token1", "token2"])  # fresh token every pass
+        self.assertEqual(len(failures), 1)  # repeated failures are reported once
 
 
 class ManufacturerRecordTests(unittest.TestCase):

@@ -59,6 +59,7 @@ GROUPS: dict[str, dict] = {
         "script": "collect_yanmar_case.py",
         "collect_first": True,
         "fresh_output_dir": False,
+        "checkpoint": "na_ce_locations_output/case_checkpoint.json",
     },
     "ground-maintenance": {
         "brands": ("Kioti", "TYM", "LS Tractor", "Toro", "Bad Boy", "Polaris", "Ariens", "Gravely"),
@@ -271,7 +272,18 @@ def refresh(group: str, path: Path = WORKBOOK, dry_run: bool = False,
     shutil.copy2(path, backup)
     print(f"Backup saved: {backup}")
 
+    # The CASE sweep saves every search in a checkpoint and reuses it on the next run,
+    # which would repeat old results. Set it aside so the sweep asks CASE again.
+    checkpoint = spec.get("checkpoint")
+    parked = None
+    if checkpoint and (ROOT / checkpoint).exists():
+        parked = (ROOT / checkpoint).with_name(f"{Path(checkpoint).stem}_before_{stamp}.json")
+        (ROOT / checkpoint).replace(parked)
+        print(f"Old search checkpoint set aside: {parked.name}")
+
     if collect_cmd and runner(collect_cmd) != 0:
+        if parked:
+            parked.replace(ROOT / checkpoint)
         print("\nCollection failed. The workbook was not changed.")
         return 1
 

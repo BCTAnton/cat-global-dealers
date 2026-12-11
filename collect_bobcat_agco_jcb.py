@@ -35,6 +35,7 @@ BOBCAT_TOKEN_URL = (
     "https://bobcat.api.bobcat.com/coveo/search/token?region=NA"
 )
 BOBCAT_SEARCH_URL = "https://platform.cloud.coveo.com/rest/search/v2"
+BOBCAT_MAX_PASSES = 4
 AGCO_API_URL = (
     "https://locator.agcocorp.com/services/agco/v2/"
     "globalDealerLocatorAPIProxy"
@@ -190,7 +191,10 @@ def number_or_none(value: object) -> float | None:
 
 
 def split_postal_address(value: object) -> tuple[str, str, str, str, str]:
-    parts = [part.strip() for part in str(value or "").split(",")]
+    # Bobcat's feed sometimes has a typo like "Bellefontaine,, OH". Collapse a
+    # literal ",," only. ", ," (with a space) is a deliberate empty field.
+    text = re.sub(r",{2,}", ",", str(value or ""))
+    parts = [part.strip() for part in text.split(",")]
     while parts and not parts[-1]:
         parts.pop()
     if len(parts) < 4:
@@ -241,7 +245,8 @@ def bobcat_record(raw: dict) -> dict | None:
     }
 
 
-def bobcat_rows(delay_seconds: float) -> tuple[list[dict], list[dict]]:
+def _bobcat_session() -> tuple[str, str]:
+    """Return a fresh (search token, organization id) from the public locator page."""
     page = curl_text(BOBCAT_PAGE)
     org_match = re.search(r'orgId:"([^"]+)"', page)
     token_uri_match = re.search(r'tokenUri:"([^"]+)"', page)
@@ -251,10 +256,30 @@ def bobcat_rows(delay_seconds: float) -> tuple[list[dict], list[dict]]:
     token_payload = json_request(token_uri)
     if not isinstance(token_payload, dict) or not token_payload.get("token"):
         raise ValueError("Bobcat token endpoint did not return a search token.")
-    token = str(token_payload["token"])
-    org_id = org_match.group(1)
+    return str(token_payload["token"]), org_match.group(1)
+
+
+def bobcat_rows(delay_seconds: float) -> tuple[list[dict], list[dict]]:
     records: dict[tuple[str, str], dict] = {}
     failures: list[dict] = []
+    # The index has no fixed sort order, so one pass can return some dealers twice
+    # and skip others. Page through it again until a pass adds nothing new.
+    # Each pass gets a fresh token because the token is short-lived.
+    for pass_number in range(1, BOBCAT_MAX_PASSES + 1):
+        before = len(records)
+        token, org_id = _bobcat_session()
+        _bobcat_pass(token, org_id, delay_seconds, records, failures)
+        added = len(records) - before
+        print(f"Bobcat pass {pass_number}: {added} new locations, {len(records)} total")
+        if pass_number > 1 and added == 0:
+            break
+        time.sleep(delay_seconds)
+    unique_failures = list({(f["search_seed"], f["error"]): f for f in failures}.values())
+    return list(records.values()), unique_failures
+
+
+def _bobcat_pass(token: str, org_id: str, delay_seconds: float,
+                 records: dict[tuple[str, str], dict], failures: list[dict]) -> None:
     offset = 0
     total_count: int | None = None
     while total_count is None or offset < total_count:
@@ -312,7 +337,6 @@ def bobcat_rows(delay_seconds: float) -> tuple[list[dict], list[dict]]:
             time.sleep(delay_seconds)
         if offset % 300 == 0 or offset >= total_count:
             print(f"Bobcat locator records fetched: {offset}/{total_count}")
-    return list(records.values()), failures
 
 
 def address_components(seed: dict) -> dict:
@@ -877,6 +901,9 @@ def save_master_workbook(
             failures,
         ),
     ):
+        # Replace the sheet from an earlier run instead of adding "...1" copies.
+        if title in workbook.sheetnames:
+            workbook.remove(workbook[title])
         ws = workbook.create_sheet(title)
         ws.append(columns)
         for row in rows:
