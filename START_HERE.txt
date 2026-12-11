@@ -1,0 +1,19 @@
+DEALER LOCATIONS PROJECT - START HERE
+=====================================
+
+You do NOT need Git or GitHub. Everything is in this folder.
+
+1. Install Python 3.15 from https://www.python.org/downloads/
+   During install, tick "Add python.exe to PATH".
+
+2. Make sure this folder is on your own computer, for example
+   C:\Users\<you>\cat-global-dealers
+   Do not use it from inside the zip, from OneDrive or from a synced SharePoint folder.
+
+3. Double-click setup.bat. It needs internet and takes a few minutes.
+   It should end with "Setup complete."
+
+4. The dealer data is in Dealer_Locations_core_oems_NA_expanded.xlsx.
+   Open README.md (with Notepad or VS Code) for how to run each script.
+
+Questions: Anton Motiashov, antonmotiashov@gmail.com

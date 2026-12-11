@@ -13,6 +13,55 @@ we could get, not a census. "Missing" means unknown, not "does not exist".
 
 ## Getting started
 
+### If you received this project as a zip file (most likely)
+
+**You do not need Git or GitHub.** You only need Python 3.15, from
+python.org. During install, tick "Add python.exe to PATH".
+
+1. Unzip `cat-global-dealers_handover_<date>.zip` to a normal local folder, for
+   example `C:\Users\<you>\cat-global-dealers`. Do not run it from inside the
+   zip, from OneDrive or from a synced SharePoint folder, because Excel file
+   locks cause errors there.
+2. Double-click **`setup.bat`**. It creates the Python environment, installs the
+   packages (this needs internet) and runs the tests. It should end with
+   "Setup complete." Run it again any time something seems broken.
+3. Open `Dealer_Locations_core_oems_NA_expanded.xlsx` for the data, and see
+   section 4 for how to run each script.
+
+If you prefer typing commands, `setup.bat` does the same as:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+**Keep your own backups.** Without Git, the only history is the automatic
+backup each script saves in `archive\previous_workbooks\` before it edits the
+workbook. Zip up the folder now and then if you share it with others.
+
+The zip has **everything**: the code, the main workbook, the extra files that
+are not on GitHub (see section 1), the `archive\` backups and the full Git
+history. It does not include `.venv` (step 2 rebuilds it) or `boundaries_cache\`
+(`fill_counties.py` downloads it again on its first run).
+
+**Optional: put the project on GitHub again** to track changes. This needs Git,
+from git-scm.com:
+create an empty private repository, with no README, then run these from the
+project folder:
+
+```powershell
+git remote set-url origin https://github.com/<account>/<repo>.git
+git push -u origin main
+```
+
+Only the code, docs and main workbook go up. `.gitignore` keeps the other files
+local.
+
+### If you have access to the GitHub repository
+
+This needs Python 3.15 and Git.
+
 ```powershell
 git clone https://github.com/BCTAnton/cat-global-dealers.git
 cd cat-global-dealers
@@ -21,23 +70,28 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The last command should print `OK`. You need Python 3.15 and Git installed
-first (see section 2), and access to this private repository (ask the contact in
-section 7).
+This link may stop working after the original author leaves. If it does, use
+the zip.
 
 **Where things live**
 
-| What | Where |
-|---|---|
-| Code, tests, config, documentation | This GitHub repository |
-| Main workbook `Dealer_Locations_core_oems_NA_expanded.xlsx` | This GitHub repository (you get it when you clone) |
-| Other workbooks, CSV outputs, the SQLite database, old versions | Not shared. Ask the contact in section 7 if you need them. |
-| Dealer dashboard (planned) | SharePoint |
+| What | GitHub | Handover zip |
+|---|---|---|
+| Code, tests, config, documentation | Yes | Yes |
+| Main workbook `Dealer_Locations_core_oems_NA_expanded.xlsx` | Yes | Yes |
+| Other workbooks, the dealer database, the data-quality report, old versions | No | Yes |
+| Dealer dashboard (planned) | No. It will go on SharePoint. | No |
 
-**Updating the main workbook.** Only one person should run collectors at a time.
-Git cannot combine two people's edits to an Excel file, so if two people change
-it at once, one person's version has to be thrown away. Before you start, run
-`git pull` to get the latest workbook. After a successful run, commit and push it:
+**Updating the main workbook.** Only one person should run collectors at a time,
+and everyone should work from the same latest copy of the workbook. Two people's
+edits to an Excel file cannot be combined, so one version would have to be
+thrown away.
+
+*Without GitHub:* just run the scripts (section 4). Each one saves a backup
+first. Share the updated workbook, or a fresh zip of the folder, when you finish.
+
+*With GitHub:* run `git pull` first to get the latest workbook. After a
+successful run, commit and push it:
 
 ```powershell
 git pull
@@ -55,9 +109,10 @@ git push
 |---|---|
 | Look at the dealer data | **`Dealer_Locations_core_oems_NA_expanded.xlsx`** is the one main workbook. Every collector writes to it. It is in the repository. |
 | See every detail of every script | `docs\REFERENCE.md` |
-| Find old versions of the main workbook | Git history: `git log -- Dealer_Locations_core_oems_NA_expanded.xlsx` |
+| Find old versions of the main workbook | `archive\previous_workbooks\` (automatic backups), or with Git: `git log -- Dealer_Locations_core_oems_NA_expanded.xlsx` |
 
-These are **not in the repository**. Ask the contact in section 7 if you need them:
+These are **not on GitHub**, but they are in the handover zip. If you only have
+the GitHub copy, ask the contact in section 7:
 
 | File | What it is |
 |---|---|
@@ -77,7 +132,7 @@ workbook. Its collector writes only to the output folder you give it.
 
 The product-normalization and dealer-database scripts
 (`normalize_dealer_products.py`, `dealer_intelligence.py`) still read
-`Dealer_Locations_brand_research_complete.xlsx`, which is not in the repository.
+`Dealer_Locations_brand_research_complete.xlsx`, which is in the zip but not on GitHub.
 Moving them to the main workbook is planned for later.
 
 Folders in the repository:
@@ -88,7 +143,8 @@ Folders in the repository:
 | `tests\` | Automated tests (87 at the time of writing) |
 | `docs\` | `REFERENCE.md`, the detailed notes on every script |
 
-Folders the scripts create on your machine. Git ignores them, so they are never uploaded:
+Folders the scripts create on your machine. Git ignores them, so they never go
+to GitHub. The handover zip includes `archive\` and the output folders:
 
 | Folder | Contents |
 |---|---|
@@ -100,22 +156,21 @@ Folders the scripts create on your machine. Git ignores them, so they are never 
 
 ## 2. One-time setup
 
-You need Python 3.15 (the version the project was built and tested with) and
-Git. Install both from python.org and git-scm.com, then open a new PowerShell
-window. In PowerShell, from the project folder:
+You need Python 3.15, the version the project was built and tested with, from
+python.org. During install, tick "Add python.exe to PATH". Git, from
+git-scm.com, is only needed if you use GitHub.
+
+Then double-click `setup.bat` in the project folder. It creates `.venv`,
+installs the packages and runs the tests, and it should end with "Setup
+complete." The manual equivalent, from PowerShell in the project folder, is:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Check that everything works:
-
-```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-You should see `OK`. Only if you plan to re-collect Yanmar, also run
+The last command should print `OK`. Only if you plan to re-collect Yanmar, also run
 `.\.venv\Scripts\python.exe -m playwright install chromium`.
 
 Use `.\.venv\Scripts\python.exe` for every command below (it makes sure the
@@ -143,8 +198,12 @@ collector, then steps 2 and 3.
 ## 4. Common tasks
 
 **Before any command that edits a workbook, close that workbook in Excel.**
-The scripts refuse to run (or write to a new file) if Excel has it open.
-Each script saves a backup in `archive\previous_workbooks\` first.
+The scripts stop with an error if Excel has it open. Each script saves a backup
+in `archive\previous_workbooks\` first.
+
+**How to run a command:** open the project folder in File Explorer, click the
+address bar, type `powershell` and press Enter. A PowerShell window opens in the
+right folder. Paste the command and press Enter.
 
 ### Refresh dealers for a group of brands
 
@@ -222,19 +281,18 @@ Use a new `--output-dir` to keep earlier results.
 |---|---|
 | Script says the workbook is open, or "Cannot write ... Close it in Excel" | Excel has the file open. Close it and re-run. |
 | `git pull` or `git push` reports a conflict on the workbook | Someone else changed it at the same time. Ask them which version to keep. Do not force-push. |
-| `ModuleNotFoundError` | You used plain `python`. Use `.\.venv\Scripts\python.exe`, or re-run the setup step. |
+| `setup.bat` says Python was not found | Install Python 3.15 from python.org with "Add python.exe to PATH" ticked, then run `setup.bat` again. |
+| `ModuleNotFoundError` | You used plain `python`. Use `.\.venv\Scripts\python.exe`, or run `setup.bat` again. |
 | A locator returns HTTP 403 or times out | The manufacturer or the company network may block it. Check `*_output\collection_issues.csv` and the relevant `*_log.txt`. Re-run later or from another network. |
 | Yanmar collection fails | It needs a real browser. Run the Playwright install step in section 2. |
 | Counties download fails | Some boundary sites are blocked. The script falls back to another source. See `docs\REFERENCE.md`, "Counties". |
 | A file name starts with `~$` | Excel's temporary lock file. Ignore it. It disappears when Excel closes. |
 
-If you break the workbook before committing, get the last committed version back:
-
-```powershell
-git restore Dealer_Locations_core_oems_NA_expanded.xlsx
-```
-
-Or copy the latest backup from `archive\previous_workbooks\` over it.
+**If you break the workbook:** copy the newest backup from
+`archive\previous_workbooks\` over `Dealer_Locations_core_oems_NA_expanded.xlsx`.
+Close Excel first. If you use Git, you can also run
+`git restore Dealer_Locations_core_oems_NA_expanded.xlsx` to get the last
+committed version.
 
 ---
 
@@ -247,8 +305,9 @@ Anton Motiashov: antonmotiashov@gmail.com
 ## 8. Known gaps
 
 - Older workbooks (`data.xlsx`, `Dealer_Data_Normalized*.xlsx`, the pre-merge
-  locator workbooks and a copy of the main workbook with Linde) were archived
-  on the original project machine. They are not in the repository.
+  locator workbooks and a copy of the main workbook with Linde) are in
+  `archive\previous_workbooks\` in the zip. They are not on GitHub and are not
+  used by any script.
 - Independent accuracy of the dealer data has not been measured. Review a
   sample of dealers before quoting coverage numbers.
 - Bobcat is not in `Dealer_Brand_Research_Normalized.xlsx`, because its source
