@@ -5,6 +5,11 @@ dealer locators (Caterpillar, Kubota, John Deere, Bobcat, Case, Yanmar, Toro, an
 others), cleans them, and combines them into Excel workbooks. It also builds a
 small database for studying which manufacturers share dealers.
 
+**Data last refreshed:** 11 December 2026, with `refresh.py` for every group.
+The main workbook has **22,446** dealer locations across 19 brands. Caterpillar,
+Kubota and John Deere are from the original collection, because they have no
+refresh collector.
+
 **What the data is not:** a verified list of every dealer. Many locators return
 only the nearest few dealers per search, so the results are the best coverage
 we could get, not a census. "Missing" means unknown, not "does not exist".
@@ -140,7 +145,7 @@ Folders in the repository:
 | Folder | Contents |
 |---|---|
 | `config\` | Settings in JSON: equipment categories, manufacturer list, locator notes |
-| `tests\` | Automated tests (95 at the time of writing) |
+| `tests\` | Automated tests (100 at the time of writing) |
 | `docs\` | `REFERENCE.md`, the detailed notes on every script |
 
 Folders the scripts create on your machine. Git ignores them, so they never go
@@ -231,8 +236,11 @@ Tips:
 - **Try `--dry-run` first**, for example
   `.\.venv\Scripts\python.exe refresh.py bobcat --dry-run`. It shows the steps and
   current row counts, and changes nothing.
-- **It can take a long time.** Some groups make thousands of web requests, from
-  several minutes up to a few hours. Leave the window open until it says "Done".
+- **Leave the window open until it says "Done".** On 11 December 2026 the
+  groups took about 4 minutes (construction), 5 minutes (yanmar-case),
+  7 minutes (bobcat) and 35 minutes (ground-maintenance). Slow websites can make
+  it take longer.
+- **Update the "Data last refreshed" line** at the top of this README when you finish.
 - Ground maintenance only: `--brands Toro Kioti` re-collects just those brands.
   The others are re-added from their last saved results.
 - Yanmar's locator only works in a real browser. `yanmar-case` briefly opens a
@@ -310,6 +318,7 @@ Use a new `--output-dir` to keep earlier results.
 | `git pull` or `git push` reports a conflict on the workbook | Someone else changed it at the same time. Ask them which version to keep. Do not force-push. |
 | `setup.bat` says Python was not found | Install Python 3.15 from python.org with "Add python.exe to PATH" ticked, then run `setup.bat` again. |
 | `ModuleNotFoundError` | You used plain `python`. Use `.\.venv\Scripts\python.exe`, or run `setup.bat` again. |
+| Searches fail with "certificate verify failed" or "unable to get local issuer certificate" | The company network inspects HTTPS traffic with its own certificate. The collectors download through Windows' `curl.exe`, which trusts the Windows certificate store, so this should not happen. If it does, run the refresh from a different network. Do not turn certificate checks off. |
 | A locator returns HTTP 403 or times out | The manufacturer or the company network may block it. Check `*_output\collection_issues.csv` and the relevant `*_log.txt`. Re-run later or from another network. |
 | Yanmar says "live refresh failed" and uses saved data | The collector drives Microsoft Edge. Check that Edge is installed and opens normally, and do not close the Edge window it opens. |
 | Counties download fails | Some boundary sites are blocked. The script falls back to another source. See `docs\REFERENCE.md`, "Counties". |
