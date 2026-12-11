@@ -14,6 +14,14 @@ You do NOT need Git or GitHub. Everything is in this folder.
    It should end with "Setup complete."
 
 4. The dealer data is in Dealer_Locations_core_oems_NA_expanded.xlsx.
-   Open README.md (with Notepad or VS Code) for how to run each script.
+
+5. To update the data for a group of brands, close Excel, open PowerShell in this
+   folder (click the File Explorer address bar, type powershell, press Enter) and run:
+       .venv\Scripts\python.exe refresh.py ground-maintenance --dry-run
+       .venv\Scripts\python.exe refresh.py ground-maintenance
+   The groups are ground-maintenance, construction, yanmar-case and bobcat.
+   It backs up the workbook first and restores it if something goes wrong.
+
+Open README.md (with Notepad or VS Code) for everything else.
 
 Questions: Anton Motiashov, antonmotiashov@gmail.com

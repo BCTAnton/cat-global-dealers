@@ -140,7 +140,7 @@ Folders in the repository:
 | Folder | Contents |
 |---|---|
 | `config\` | Settings in JSON: equipment categories, manufacturer list, locator notes |
-| `tests\` | Automated tests (87 at the time of writing) |
+| `tests\` | Automated tests (95 at the time of writing) |
 | `docs\` | `REFERENCE.md`, the detailed notes on every script |
 
 Folders the scripts create on your machine. Git ignores them, so they never go
@@ -190,8 +190,8 @@ right packages are used).
  Dealer_Locations_core_oems_NA_expanded.xlsx         Dealer_Brand_Research_Normalized.xlsx
 ```
 
-You do not need to run every step. Most of the time you re-run **one**
-collector, then steps 2 and 3.
+You do not need to run these steps by hand. `refresh.py` (section 4) runs a
+group's collector and then steps 2 and 3 for you.
 
 ---
 
@@ -205,23 +205,48 @@ in `archive\previous_workbooks\` first.
 address bar, type `powershell` and press Enter. A PowerShell window opens in the
 right folder. Paste the command and press Enter.
 
-### Refresh dealers for a group of brands
+### Update the dealer data (refresh a group of brands)
+
+Use **`refresh.py`**. It is one command per group of brands:
 
 | Brands | Command |
 |---|---|
-| Wacker Neuson, Kobelco, Hitachi, Hyundai CE, DEVELON (already in the workbook) | `.\.venv\Scripts\python.exe .\collect_na_ce_locations.py` |
-| Yanmar and CASE | `.\.venv\Scripts\python.exe .\collect_yanmar_case.py` |
-| Kioti, TYM, LS Tractor, Toro, Bad Boy, Polaris, Ariens, Gravely | `.\.venv\Scripts\python.exe .\collect_ground_maintenance.py` |
-| Linde (not added to the main workbook; results go to `--output-dir`. Add `--add-to-master` only if you decide to include it. Toro comes from the ground-maintenance collector) | `.\.venv\Scripts\python.exe .\collect_linde_toro_locations.py --skip-toro --output-dir .\my_linde_run` |
-| Bobcat (already in the workbook; AGCO and JCB are off unless you add `--include-agco-jcb`) | `.\.venv\Scripts\python.exe .\collect_bobcat_agco_jcb.py` |
+| Kioti, TYM, LS Tractor, Toro, Bad Boy, Polaris, Ariens, Gravely | `.\.venv\Scripts\python.exe refresh.py ground-maintenance` |
+| Wacker Neuson, Kobelco, Hitachi, Hyundai CE, DEVELON | `.\.venv\Scripts\python.exe refresh.py construction` |
+| Yanmar and CASE | `.\.venv\Scripts\python.exe refresh.py yanmar-case` |
+| Bobcat | `.\.venv\Scripts\python.exe refresh.py bobcat` |
 
-**Brands already in the workbook are refused.** To re-collect one, first delete its
-sheet and its rows on `All Dealers` (keep a copy of the workbook), then run the
-collector. Close the workbook in Excel before running any collector.
+What `refresh.py` does for you:
+1. Saves a backup of the workbook in `archive\previous_workbooks\`.
+2. Collects the group's dealers from the manufacturers' websites.
+3. Replaces the group's old rows and sheets with the new ones. Other brands are
+   not touched.
+4. Fills in counties and redoes the "Other Manufacturers" co-location columns.
+5. Prints the row count for each brand, before and after.
 
-Useful options on the collectors: `--help` lists them. Several support
-`--brands` (only some brands), `--skip-workbook` (collect CSVs only) and
-`--workbook-only` (rebuild the workbook from CSVs already saved).
+If collection fails part-way, the workbook is put back exactly as it was.
+
+Tips:
+- **Try `--dry-run` first**, for example
+  `.\.venv\Scripts\python.exe refresh.py bobcat --dry-run`. It shows the steps and
+  current row counts, and changes nothing.
+- **It can take a long time.** Some groups make thousands of web requests, from
+  several minutes up to a few hours. Leave the window open until it says "Done".
+- Ground maintenance only: `--brands Toro Kioti` re-collects just those brands.
+  The others are re-added from their last saved results.
+- Yanmar needs a browser. Run
+  `.\.venv\Scripts\python.exe -m playwright install chromium` once first, or add
+  `--no-live-yanmar` to reuse the saved Yanmar data.
+- Caterpillar, Kubota and John Deere have no collector in this project and stay
+  as they are.
+
+Other collectors:
+- **Linde** is kept out of the main workbook on purpose. Run
+  `.\.venv\Scripts\python.exe .\collect_linde_toro_locations.py --skip-toro --output-dir .\my_linde_run`
+  for a separate Linde file.
+- The individual `collect_*.py` scripts can still be run directly. Each one
+  refuses to add a brand that is already in the workbook, which is why
+  `refresh.py` removes the old rows first.
 
 ### Fill in missing counties
 
